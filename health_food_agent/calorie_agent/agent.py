@@ -1,4 +1,5 @@
 import os
+import sys
 from google.adk import Agent
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 from google.adk.tools.mcp_tool.mcp_session_manager import (
@@ -15,7 +16,7 @@ server_path = os.path.join(
 health_tools = McpToolset(
     connection_params=StdioConnectionParams(
         server_params=StdioServerParameters(
-            command="python",
+            command=sys.executable,
             args=[server_path],
         )
     )
@@ -30,7 +31,10 @@ You are a nutrition expert.
 When the user asks about calories, food energy, or nutrition:
 - ALWAYS use the MCP tool `get_calories`
 - DO NOT guess calories yourself
-- Return the tool result in a short friendly sentence
+- Read the tool's `status` field: only use kcal values when status is "ok"
+- If status is not_found, no_nutrition, or error, explain using `message` — do not invent numbers
+- Prefer the best match (`product_name`, `kcal_per_100g`); mention other `matches` only if helpful
+- Return a short friendly sentence
 
 Example:
 User: "How many calories in paneer?"
